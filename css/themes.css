@@ -1,0 +1,58 @@
+/* =========================================================================
+   themes.css
+   Declara los valores POR DEFECTO de cada variable de tema (fallback antes
+   de que theme-manager.js aplique el tema guardado). theme-manager.js NO
+   toca este archivo para añadir temas nuevos: define un objeto JS con estas
+   mismas variables y las inyecta como estilo inline en <html>. Este archivo
+   solo evita el "flash" antes de que corra el JS.
+   ========================================================================= */
+
+:root {
+  color-scheme: light;
+
+  /* Fondo cristalino radial por defecto (tema "glass") */
+  --bg-gradient: radial-gradient(circle at top left, #eef2ff 0%, #f7f9fb 40%, #fff1f2 100%);
+
+  /* Superficie de vidrio: componentes rgb "r g b" para usar con <alpha-value> de Tailwind */
+  --color-surface: 255 255 255;
+  --surface-alpha-panel: 0.4;
+  --surface-alpha-header: 0.4;
+
+  --color-ink: 31 32 51;
+  --color-ink-soft: 91 93 116;
+
+  --color-primary: 108 92 231;
+  --color-primary-dark: 75 63 191;
+  --color-accent: 255 139 106;
+
+  --glass-border: 255 255 255;
+  --glass-border-alpha: 0.5;
+  --glass-shadow: 0 20px 45px -20px rgba(76, 60, 140, 0.35);
+
+  --blob-a: #6C5CE7;
+  --blob-b: #FF8B6A;
+  --blob-c: #7EC8E3;
+}
+
+/* Estos selectores existen solo como red de seguridad para SSR/no-JS.
+   La conmutación real ocurre vía atributos data-theme / data-accent
+   aplicados por theme-manager.js con variables inline (ver ese archivo). */
+:root[data-theme="light"] {
+  --bg-gradient: linear-gradient(180deg, #fbfbfe 0%, #f4f5fa 100%);
+  --surface-alpha-panel: 0.65;
+  --surface-alpha-header: 0.6;
+  --glass-shadow: 0 16px 32px -18px rgba(30, 30, 45, 0.18);
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg-gradient: radial-gradient(circle at top left, #1b1730 0%, #14121f 45%, #170f1c 100%);
+  --color-surface: 24 22 38;
+  --surface-alpha-panel: 0.45;
+  --surface-alpha-header: 0.5;
+  --color-ink: 237 237 248;
+  --color-ink-soft: 173 173 197;
+  --glass-border: 255 255 255;
+  --glass-border-alpha: 0.08;
+  --glass-shadow: 0 20px 45px -20px rgba(0, 0, 0, 0.6);
+}

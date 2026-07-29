@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="es" data-theme="glass" data-accent="violet">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Social Notes — Editor</title>
+
+  <script src="../js/theme-manager.js"></script>
+
+  <link rel="stylesheet" href="../css/themes.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            surface: 'rgb(var(--color-surface) / <alpha-value>)',
+            primary: { DEFAULT: 'rgb(var(--color-primary))', dark: 'rgb(var(--color-primary-dark))' },
+            accent: 'rgb(var(--color-accent))',
+            ink: { DEFAULT: 'rgb(var(--color-ink))', soft: 'rgb(var(--color-ink-soft))' },
+          },
+          spacing: { 'container-padding': 'clamp(1rem, 4vw, 2.5rem)' },
+          backdropBlur: { glass: '20px' },
+          fontFamily: {
+            display: ['Fraunces', 'ui-serif', 'serif'],
+            body: ['"Plus Jakarta Sans"', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+  <link rel="stylesheet" href="../css/styles.css" />
+
+  <link rel="manifest" href="../manifest.json" />
+  <meta name="theme-color" content="#6C5CE7" />
+  <link rel="apple-touch-icon" href="../icons/apple-touch-icon.png" />
+  <link rel="icon" href="../icons/icon.svg" type="image/svg+xml" />
+
+  <style>
+    #note-content[contenteditable="true"]:empty::before {
+      content: attr(data-placeholder);
+      color: rgb(var(--color-ink-soft) / 0.7);
+    }
+    .toolbar-btn {
+      width: 2rem; height: 2rem; border-radius: 0.6rem;
+      display: flex; align-items: center; justify-content: center;
+      color: rgb(var(--color-ink-soft));
+    }
+    .toolbar-btn:hover { background: rgb(var(--color-primary) / 0.12); color: rgb(var(--color-primary)); }
+  </style>
+</head>
+<body class="font-body">
+  <div class="aurora" aria-hidden="true">
+    <div class="aurora__blob aurora__blob--a"></div>
+    <div class="aurora__blob aurora__blob--b"></div>
+    <div class="aurora__blob aurora__blob--c"></div>
+  </div>
+
+  <header class="sticky top-0 z-40 bg-surface/40 backdrop-blur-glass border-b border-white/40 shadow-sm">
+    <div class="flex justify-between items-center w-full px-container-padding py-4 max-w-7xl mx-auto">
+      <a href="../index.html" class="flex items-center gap-2.5">
+        <span class="w-9 h-9 rounded-xl flex items-center justify-center text-white" style="background:linear-gradient(135deg, rgb(var(--color-primary)), var(--blob-b))">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none"><rect x="5" y="3" width="14" height="18" rx="2" stroke="currentColor" stroke-width="1.7"/><path d="M8.5 9h7M8.5 12.5h7M8.5 16h4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+        </span>
+        <span class="font-display text-lg tracking-tight hidden sm:inline">Social Notes</span>
+      </a>
+      <div class="flex items-center gap-3">
+        <span id="autosave-indicator" class="text-xs font-mono text-ink-soft hidden sm:inline">Sin cambios</span>
+        <button id="save-btn" type="button" class="btn-primary">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none"><path d="M5 12.5 10 17l9-10" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          Guardar nota
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-container-padding pt-10 pb-32">
+    <div class="max-w-3xl mx-auto">
+
+      <!-- Portada -->
+      <div class="relative rounded-3xl overflow-hidden h-44 mb-6 glass-card" id="cover-preview">
+        <button id="remove-cover-btn" type="button" class="hidden absolute top-3 right-3 w-8 h-8 rounded-full bg-black/40 text-white flex items-center justify-center backdrop-blur-sm">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+      <div class="flex flex-wrap items-center gap-3 mb-8">
+        <label class="btn-ghost cursor-pointer">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none"><path d="M4 16.5V6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v10.5M4 16.5 9 11l3.5 3.5L16 11l4 4M4 16.5V18a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-1.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          Subir foto de portada
+          <input id="cover-input" type="file" accept="image/*" class="hidden" />
+        </label>
+        <select id="template-select" class="rounded-full border-0 bg-surface/60 text-sm font-semibold px-4 py-2.5 focus:ring-2 focus:ring-primary"></select>
+        <label class="flex items-center gap-2 text-sm font-semibold text-ink-soft ml-auto cursor-pointer">
+          <input id="pin-toggle" type="checkbox" class="rounded text-primary focus:ring-primary" />
+          Fijar nota
+        </label>
+      </div>
+
+      <!-- Título -->
+      <input
+        id="note-title"
+        type="text"
+        placeholder="Título de la nota"
+        class="w-full bg-transparent border-0 font-display text-3xl md:text-4xl placeholder:text-ink-soft/50 focus:ring-0 px-0 mb-1"
+      />
+      <p id="title-error" class="hidden text-sm text-red-500 font-semibold mb-4">El título es obligatorio.</p>
+      <p class="text-xs text-ink-soft mb-6">Es el único campo obligatorio — el resto podés dejarlo para después.</p>
+
+      <!-- Barra de herramientas estilo Google Docs -->
+      <div class="glass-card p-2 mb-4 flex flex-wrap items-center gap-1 sticky top-20 z-20">
+        <button class="toolbar-btn" data-cmd="bold" aria-label="Negrita" title="Negrita"><svg viewBox="0 0 24 24" width="16" height="16" fill="none"><path d="M7 5h6a3.5 3.5 0 0 1 0 7H7V5Zm0 7h7a3.5 3.5 0 0 1 0 7H7v-7Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></button>
+        <button class="toolbar-btn" data-cmd="italic" aria-label="Cursiva" title="Cursiva"><svg viewBox="0 0 24 24" width="16" height="16" fill="none"><path d="M10 5h7M7 19h7M14 5 10 19" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+        <button class="toolbar-btn" data-cmd="underline" aria-label="Subrayado" title="Subrayado"><svg viewBox="0 0 24 24" width="16" height="16" fill="none"><path d="M6 4v7a6 6 0 0 0 12 0V4M5 20h14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+        <button class="toolbar-btn" data-cmd="strikeThrough" aria-label="Tachado" title="Tachado"><svg viewBox="0 0 24 24" width="16" height="16" fill="none"><path d="M5 12h14M8 7.5c0-1.7 1.8-2.5 4-2.5s4 .9 4 2.3M8 16.5c0 1.7 1.8 2.5 4 2.5s4-.9 4-2.3" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></button>
+
+        <span class="w-px h-5 bg-ink/10 mx-1"></span>
+
+        <button class="toolbar-btn" data-align="justifyLeft" aria-label="Alinear a la izquierda" title="Alinear izquierda"><svg viewBox="0 0 24 24" width="16" height="16" fill="none"><path d="M4 6h16M4 12h10M4 18h13" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+        <button class="toolbar-btn" data-align="justifyCenter" aria-label="Centrar" title="Centrar"><svg viewBox="0 0 24 24" width="16" height="16" fill="none"><path d="M4 6h16M8 12h8M6 18h12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+        <button class="toolbar-btn" data-align="justifyRight" aria-label="Alinear a la derecha" title="Alinear derecha"><svg viewBox="0 0 24 24" width="16" height="16" fill="none"><path d="M4 6h16M10 12h10M7 18h13" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+        <button class="toolbar-btn" data-align="justifyFull" aria-label="Justificar" title="Justificar"><svg viewBox="0 0 24 24" width="16" height="16" fill="none"><path d="M4 6h16M4 12h16M4 18h16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+
+        <span class="w-px h-5 bg-ink/10 mx-1"></span>
+
+        <select id="font-family-select" class="text-xs font-semibold rounded-lg border-0 bg-surface/60 py-1.5 pl-2 pr-6 focus:ring-2 focus:ring-primary"></select>
+        <select id="font-size-select" class="text-xs font-semibold rounded-lg border-0 bg-surface/60 py-1.5 pl-2 pr-6 focus:ring-2 focus:ring-primary"></select>
+
+        <label class="toolbar-btn cursor-pointer" title="Color de texto">
+          A
+          <input id="text-color-input" type="color" value="#1F2033" class="w-0 h-0 opacity-0 absolute" />
+        </label>
+        <label class="toolbar-btn cursor-pointer" title="Resaltar">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none"><path d="M4 20h16M6 16l7-7 3 3-7 7H6v-3Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>
+          <input id="highlight-color-input" type="color" value="#FFF3A3" class="w-0 h-0 opacity-0 absolute" />
+        </label>
+      </div>
+
+      <!-- Contenido -->
+      <div
+        id="note-content"
+        class="glass-card p-6 min-h-[40vh] leading-relaxed text-[1.05rem] focus:outline-none"
+        contenteditable="true"
+        data-placeholder="Empezá a escribir tu nota…"
+      ></div>
+    </div>
+  </main>
+
+  <nav class="pill-nav glass-panel" aria-label="Navegación principal">
+    <a href="../index.html" class="pill-nav__item">
+      <svg viewBox="0 0 24 24" fill="none"><path d="M4 11.5 12 4l8 7.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M6 10v9a1 1 0 0 0 1 1h3v-5h4v5h3a1 1 0 0 0 1-1v-9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      Inicio
+    </a>
+    <a href="templates.html" class="pill-nav__item">
+      <svg viewBox="0 0 24 24" fill="none"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.7"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.7"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.7"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.7"/></svg>
+      Plantillas
+    </a>
+    <a href="editor.html" class="pill-nav__item pill-nav__item--fab" aria-current="page" aria-label="Nueva nota">
+      <svg viewBox="0 0 24 24" fill="none"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      Nueva
+    </a>
+    <a href="drafts.html" class="pill-nav__item">
+      <svg viewBox="0 0 24 24" fill="none"><path d="M4 17.5 15 6.5l2.5 2.5L6.5 20H4v-2.5Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>
+      Borradores
+    </a>
+    <a href="trash.html" class="pill-nav__item">
+      <svg viewBox="0 0 24 24" fill="none"><path d="M4 7h16M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2m-9 0 1 12a2 2 0 0 0 2 2h4a2 2 0 0 0 2-2l1-12" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      Papelera
+    </a>
+  </nav>
+
+  <script src="../js/db.js"></script>
+  <script src="../js/toast.js"></script>
+  <script src="../js/fonts.js"></script>
+  <script src="../js/templates-config.js"></script>
+  <script src="../js/editor.js"></script>
+  <script src="../js/register-sw.js"></script>
+</body>
+</html>

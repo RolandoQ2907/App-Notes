@@ -1,0 +1,284 @@
+/* =========================================================================
+   styles.css — Social Notes App
+   Tailwind (CDN) cubre las utilidades; este archivo aporta:
+   - el fondo cristalino y sus "blobs" de degradado (firma visual)
+   - los componentes .glass-card / .glass-panel
+   - la navegación inferior tipo cápsula
+   - estados de foco visibles y soporte prefers-reduced-motion
+   ========================================================================= */
+
+* {
+  -webkit-tap-highlight-color: transparent;
+}
+
+html, body {
+  height: 100%;
+}
+
+body {
+  min-height: 100dvh;
+  background: var(--bg-gradient);
+  color: rgb(var(--color-ink));
+  font-family: "Plus Jakarta Sans", "Segoe UI", system-ui, sans-serif;
+  position: relative;
+  overflow-x: hidden;
+  transition: background 0.5s ease, color 0.4s ease;
+}
+
+h1, h2, h3, .font-display {
+  font-family: "Fraunces", ui-serif, Georgia, serif;
+}
+
+.font-mono-ui {
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+}
+
+/* ---------------------------------------------------------------------- */
+/* Firma visual: blobs de degradado ambientales, muy lentos               */
+/* ---------------------------------------------------------------------- */
+.aurora {
+  position: fixed;
+  inset: 0;
+  z-index: -10;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.aurora__blob {
+  position: absolute;
+  border-radius: 9999px;
+  filter: blur(70px);
+  opacity: 0.55;
+  will-change: transform;
+}
+
+.aurora__blob--a {
+  width: 42vmax;
+  height: 42vmax;
+  top: -14vmax;
+  left: -10vmax;
+  background: var(--blob-a);
+  animation: drift-a 46s ease-in-out infinite alternate;
+}
+
+.aurora__blob--b {
+  width: 38vmax;
+  height: 38vmax;
+  bottom: -16vmax;
+  right: -12vmax;
+  background: var(--blob-b);
+  animation: drift-b 54s ease-in-out infinite alternate;
+}
+
+.aurora__blob--c {
+  width: 28vmax;
+  height: 28vmax;
+  top: 30%;
+  right: 18%;
+  background: var(--blob-c);
+  opacity: 0.35;
+  animation: drift-c 60s ease-in-out infinite alternate;
+}
+
+@keyframes drift-a {
+  to { transform: translate(6vmax, 8vmax) scale(1.08); }
+}
+@keyframes drift-b {
+  to { transform: translate(-8vmax, -4vmax) scale(1.1); }
+}
+@keyframes drift-c {
+  to { transform: translate(-5vmax, 6vmax) scale(0.94); }
+}
+
+/* ---------------------------------------------------------------------- */
+/* Componentes de vidrio                                                  */
+/* ---------------------------------------------------------------------- */
+.glass-panel {
+  background: rgb(var(--color-surface) / var(--surface-alpha-panel));
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgb(var(--glass-border) / var(--glass-border-alpha));
+  box-shadow: var(--glass-shadow);
+}
+
+.glass-card {
+  background: rgba(255, 255, 255, 0.4);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  box-shadow: var(--glass-shadow);
+  border-radius: 1.5rem;
+  transition: transform 0.25s ease, box-shadow 0.25s ease, background 0.4s ease, border-color 0.4s ease;
+}
+
+:root[data-theme="dark"] .glass-card {
+  background: rgb(var(--color-surface) / var(--surface-alpha-panel));
+  border-color: rgb(var(--glass-border) / var(--glass-border-alpha));
+}
+
+.glass-card:hover {
+  transform: translateY(-2px);
+}
+
+/* ---------------------------------------------------------------------- */
+/* Navegación inferior — cápsula flotante                                 */
+/* ---------------------------------------------------------------------- */
+.pill-nav {
+  position: fixed;
+  left: 50%;
+  bottom: 1.25rem;
+  transform: translateX(-50%);
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.4rem;
+  border-radius: 9999px;
+}
+
+.pill-nav__item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.15rem;
+  min-width: 3.1rem;
+  padding: 0.45rem 0.65rem;
+  border-radius: 9999px;
+  color: rgb(var(--color-ink-soft));
+  font-size: 0.65rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  transition: background 0.25s ease, color 0.25s ease;
+}
+
+.pill-nav__item svg {
+  width: 20px;
+  height: 20px;
+}
+
+.pill-nav__item:hover {
+  background: rgb(var(--color-primary) / 0.1);
+  color: rgb(var(--color-primary));
+}
+
+.pill-nav__item[aria-current="page"] {
+  background: rgb(var(--color-primary));
+  color: white;
+  box-shadow: 0 10px 20px -8px rgb(var(--color-primary) / 0.6);
+}
+
+.pill-nav__item--fab {
+  background: linear-gradient(135deg, rgb(var(--color-primary)), var(--blob-b));
+  color: white;
+  box-shadow: 0 10px 24px -8px rgb(var(--color-primary) / 0.55);
+}
+
+.pill-nav__item--fab:hover {
+  background: linear-gradient(135deg, rgb(var(--color-primary-dark)), var(--blob-b));
+  color: white;
+}
+
+/* ---------------------------------------------------------------------- */
+/* Accesibilidad                                                          */
+/* ---------------------------------------------------------------------- */
+:focus-visible {
+  outline: 2px solid rgb(var(--color-primary));
+  outline-offset: 2px;
+  border-radius: 0.4rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .aurora__blob {
+    animation: none !important;
+  }
+  * {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
+
+/* Scrollbar discreto */
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-thumb {
+  background: rgb(var(--color-ink-soft) / 0.25);
+  border-radius: 9999px;
+  border: 3px solid transparent;
+  background-clip: content-box;
+}
+
+/* ---------------------------------------------------------------------- */
+/* Utilidades pequeñas reutilizadas en varias vistas                      */
+/* ---------------------------------------------------------------------- */
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 0.75rem;
+  padding: 3.5rem 1.5rem;
+  color: rgb(var(--color-ink-soft));
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.3rem 0.7rem;
+  border-radius: 9999px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  background: rgb(var(--color-primary) / 0.1);
+  color: rgb(var(--color-primary-dark));
+}
+
+.btn-primary {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.65rem 1.15rem;
+  border-radius: 9999px;
+  background: rgb(var(--color-primary));
+  color: #fff;
+  font-weight: 600;
+  font-size: 0.875rem;
+  box-shadow: 0 12px 24px -10px rgb(var(--color-primary) / 0.6);
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+.btn-primary:hover { background: rgb(var(--color-primary-dark)); transform: translateY(-1px); }
+
+.btn-ghost {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.6rem 1.05rem;
+  border-radius: 9999px;
+  border: 1px solid rgb(var(--color-ink) / 0.12);
+  color: rgb(var(--color-ink));
+  font-weight: 600;
+  font-size: 0.875rem;
+  background: rgb(var(--color-surface) / 0.5);
+  transition: background 0.2s ease;
+}
+.btn-ghost:hover { background: rgb(var(--color-primary) / 0.08); }
+
+.toast {
+  position: fixed;
+  bottom: 6rem;
+  left: 50%;
+  transform: translateX(-50%) translateY(10px);
+  z-index: 60;
+  padding: 0.65rem 1.1rem;
+  border-radius: 9999px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s ease, transform 0.25s ease;
+}
+.toast.is-visible {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+  pointer-events: auto;
+}
